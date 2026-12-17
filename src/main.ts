@@ -96,7 +96,7 @@ async function main() {
       w.terminate(); busy = false; $<HTMLInputElement>("file").value = "";
       if (!r.ok) return status(r.message, true);
       coll.import(r.visits); refresh();
-      status(r.visits.length ? `Found ${r.visits.length} counties in ${r.fixes.toLocaleString("en-US")} location points.` : "This file has no location points in the United States.");
+      status(r.visits.length ? `Found ${r.visits.length} ${r.visits.length === 1 ? "county" : "counties"} in ${r.fixes.toLocaleString("en-US")} location points.` : "This file has no location points in the United States.");
       save();
     };
     w.onmessage = (e: MessageEvent<Reply>) => done(e.data);

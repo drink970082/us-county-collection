@@ -1,7 +1,7 @@
 # US Map Collection: 驗證與開發計畫
 
 日期: 2026-12-16
-狀態: 階段 0 完成, county 通過, Interstate 里程在門檻邊緣 (`phase0/RESULTS.md`). 階段 1-3 的 county 部分已完成 (尚未部署), Interstate 部分未開始.
+狀態: 階段 0 完成, county 通過, Interstate 里程在門檻邊緣 (`phase0/RESULTS.md`). 階段 1-3 的 county 部分已完成 (已公開上線), Interstate 部分未開始.
 
 ## 定位
 
@@ -96,7 +96,7 @@ County 分兩級:
 | 舊 Records.json 解析 | 未開始, 目前會顯示不支援 |
 | 排除飛行和 GPS 飄移 | 完成 (飛行標籤 + 速度) |
 | County 計算 | 完成, 和 Python 版的 county 清單一致 (過濾飄移前) |
-| 網站: 拖入檔案, county 地圖, 各州 %, 手動修正 (`npm run dev`) | 完成, 尚未部署. 手機只用模擬尺寸測過 |
+| 網站: 拖入檔案, county 地圖, 各州 %, 手動修正 (`npm run dev`) | 完成, 已公開上線. 手機只用模擬尺寸測過 |
 | 全部 Interstate 中心線, C2 移植, 各條里程 | 未開始 |
 
 - 轉機機場的 county 算去過, 可在網站手動取消.
