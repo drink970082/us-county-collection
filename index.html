@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'self': the page cannot send location data to another site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>US County Collection</title>
+</head>
+<body>
+<main>
+  <section class="map-wrap" aria-label="County map">
+    <div id="map"></div>
+    <div class="views" role="group" aria-label="Map area">
+      <button data-view="lower48">Lower 48</button><button data-view="alaska">Alaska</button><button data-view="hawaii">Hawaii</button>
+    </div>
+  </section>
+  <aside>
+    <header>
+      <h1>US County Collection</h1>
+      <p class="muted">See every US county you have been to, from your Google Timeline.</p>
+    </header>
+    <label id="drop" class="drop">
+      <input id="file" type="file" accept=".json,application/json">
+      <strong>Choose or drop your Timeline file</strong>
+      <span class="muted">Your file is read in this browser and never uploaded.</span>
+    </label>
+    <p id="status" role="status"></p>
+    <section class="summary" aria-label="Summary">
+      <p class="hero"><span id="count">0</span></p>
+      <p class="muted" id="count-note"></p>
+    </section>
+    <section>
+      <h2>By state</h2>
+      <p class="muted">Open a state to correct its counties, or select a county on the map.</p>
+      <div id="states"></div>
+    </section>
+    <footer>
+      <p class="muted">This browser remembers only your county list, first-visit dates and corrections.</p>
+      <button id="clear">Clear saved data</button>
+      <details><summary>How to export Timeline</summary>
+        <p>Android: Settings, Location, Location services, Timeline, Export Timeline data.</p>
+        <p>iPhone: Google Maps, profile picture, Settings, Personal content, Export Timeline data.</p>
+      </details>
+      <p class="muted">Boundaries: US Census Bureau, 2025. Connecticut uses its 9 planning regions.</p>
+    </footer>
+  </aside>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

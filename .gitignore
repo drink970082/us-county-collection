@@ -1,0 +1,14 @@
+# Private: location history and everything derived from it
+Timeline*.json
+Records.json
+location-history*.json
+trip.md
+trips.md
+phase0/
+
+# Generated
+.cache/
+node_modules/
+dist/
+.playwright-mcp/
+__pycache__/
