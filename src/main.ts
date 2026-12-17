@@ -1,6 +1,7 @@
 import "./style.css";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
+import { download, drawCard, levelLabel } from "./card";
 import { Collection, LEVELS } from "./core/collection";
 import type { CountyProps } from "./core/counties";
 import { createMap, type Mode } from "./map";
@@ -37,7 +38,8 @@ async function main() {
     const how = !coll.has(id) ? "not visited" : `${n ? `${dayCount(n)}, ` : ""}first visited ${day}`;
     return `${r.name}, ${STATES[r.st]}: ${how}`;
   };
-  const map = createMap(fc, mesh(topo, obj, (a, b) => a === b || st(a) !== st(b)), describe);
+  const stateLines = mesh(topo, obj, (a, b) => a === b || st(a) !== st(b));
+  const map = createMap(fc, stateLines, describe);
 
   const states = new Map<string, StateRow>();
   for (const [code, name] of Object.entries(STATES)) {
@@ -58,6 +60,7 @@ async function main() {
   }
   const visited = (s: StateRow) => s.counties.filter((c) => coll.has(c.id)).length;
   const percent = (n: number, of: number) => { const p = (n / of) * 100; return n && p < 1 ? "<1%" : n < of && p > 99 ? "99%" : `${Math.round(p)}%`; };
+  let where = "", isSample = false;
   function totals() {
     let sum = 0, touched = 0, dc = 0;
     for (const [code, s] of states) {
@@ -66,8 +69,10 @@ async function main() {
       s.num.textContent = `${n} of ${s.counties.length} (${percent(n, s.counties.length)})`;
       s.bar.style.width = `${(n / s.counties.length) * 100}%`;
     }
+    where = `${touched} ${touched === 1 ? "state" : "states"}${dc ? " and DC" : ""}`;
+    $<HTMLButtonElement>("image").disabled = !sum;
     $("count").textContent = sum.toLocaleString("en-US");
-    $("count-note").textContent = `of ${rows.length.toLocaleString("en-US")} counties (${percent(sum, rows.length)}), in ${touched} ${touched === 1 ? "state" : "states"}${dc ? " and DC" : ""}`;
+    $("count-note").textContent = `of ${rows.length.toLocaleString("en-US")} counties (${percent(sum, rows.length)}), in ${where}`;
   }
   function sortStates() {
     const share = (s: StateRow) => visited(s) / s.counties.length;
@@ -76,6 +81,7 @@ async function main() {
   let mode: Mode = "visited";
   function legend() {
     const old = rows.some((r) => coll.days(r.id) === undefined);
+    $("image-note").hidden = mode !== "days";
     $("legend").hidden = mode !== "days";
     $("no-count").hidden = $("recount").hidden = !old;
   }
@@ -83,10 +89,10 @@ async function main() {
     mode = by; map.color(by); legend();
     document.querySelectorAll<HTMLElement>("[data-color]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.color === by)));
   }
-  $("levels").replaceChildren(...LEVELS.map((min, i) => {
-    const next = LEVELS[i + 1], item = el("li"), swatch = el("span", "swatch");
+  $("levels").replaceChildren(...LEVELS.map((_, i) => {
+    const item = el("li"), swatch = el("span", "swatch");
     swatch.style.background = `var(--days-${i + 1})`;
-    item.append(swatch, next === undefined ? `${min}+` : next - 1 === min ? `${min}` : `${min}-${next - 1}`);
+    item.append(swatch, levelLabel(i));
     return item;
   }));
   function save() {
@@ -106,7 +112,7 @@ async function main() {
     const done = (r: Reply) => {
       w.terminate(); busy = false; $<HTMLInputElement>("file").value = "";
       if (!r.ok) return status(r.message, true);
-      coll.import(r.visits); refresh();
+      isSample = sample; coll.import(r.visits); refresh();
       if (sample) return status(`Sample: a made-up year of trips from Chicago, ${r.visits.length} counties. It is not saved. Reload the page to leave it.`);
       status(r.visits.length ? `Found ${r.visits.length} ${r.visits.length === 1 ? "county" : "counties"} in ${r.fixes.toLocaleString("en-US")} location points.` : "This file has no location points in the United States.");
       save();
@@ -120,6 +126,12 @@ async function main() {
   await map.ready;
   refresh();
   $("file").onchange = () => open($<HTMLInputElement>("file").files?.[0]);
+  $("image").onclick = async () => {
+    try {
+      const of = `of ${rows.length.toLocaleString("en-US")} US counties`;
+      await download(drawCard(fc, stateLines, { count: $("count").textContent!, of, where: `in ${where}`, mode, sample: isSample, level: (id) => coll.level(id) }), "us-counties.png");
+    } catch { status("Could not make the image in this browser.", true); }
+  };
   $("sample").onclick = async () => {
     try {
       const res = await fetch(data("sample-timeline.json"));
@@ -134,7 +146,7 @@ async function main() {
   document.querySelectorAll<HTMLElement>("[data-color]").forEach((b) => { b.onclick = () => colorBy(b.dataset.color as Mode); });
   $("clear").onclick = () => {
     if (!confirm("Remove the saved county list from this browser?")) return;
-    coll.clear(); localStorage.removeItem(KEY); refresh(); status("Saved data removed.");
+    isSample = false; coll.clear(); localStorage.removeItem(KEY); refresh(); status("Saved data removed.");
   };
   document.body.dataset.ready = "1";
 }

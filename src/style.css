@@ -20,6 +20,8 @@ h1 { font-size: 20px; margin: 0; } h2 { font-size: 16px; margin: 24px 0 4px; } p
 .muted { color: var(--ink-2); font-size: 13px; }
 button { font: inherit; font-size: 14px; min-height: 36px; padding: 4px 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: 6px; cursor: pointer; }
 button:hover { background: var(--page); }
+button:disabled { opacity: 0.5; cursor: default; }
+#image { margin-top: 10px; }
 :focus-visible, .drop:focus-within { outline: 2px solid var(--visited); outline-offset: 2px; }
 .views { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
 .views.color { top: 56px; gap: 0; }

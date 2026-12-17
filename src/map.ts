@@ -7,12 +7,14 @@ import { LEVELS, NO_COUNT } from "./core/collection";
 setWorkerUrl(workerUrl);
 
 const VIEWS: Record<string, LngLatBoundsLike> = { lower48: [-125, 24, -66.5, 49.8], alaska: [-179, 51, -129, 71.6], hawaii: [-160.6, 18.7, -154.6, 22.5] };
-const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+export const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 export type Mode = "visited" | "days";
+export const levelColor = (mode: Mode, level: number) =>
+  css(level === 0 ? "--unvisited" : mode === "visited" ? "--visited" : level === NO_COUNT ? "--no-count" : `--days-${level}`);
 const level: ExpressionSpecification = ["number", ["feature-state", "level"], 0];
 const fill = (mode: Mode): ExpressionSpecification => mode === "visited"
-  ? ["case", [">", level, 0], css("--visited"), css("--unvisited")]
-  : ["match", level, ...LEVELS.flatMap((_, i) => [i + 1, css(`--days-${i + 1}`)]), NO_COUNT, css("--no-count"), css("--unvisited")] as unknown as ExpressionSpecification;
+  ? ["case", [">", level, 0], levelColor(mode, 1), levelColor(mode, 0)]
+  : ["match", level, ...[...LEVELS.keys(), LEVELS.length].flatMap((i) => [i + 1, levelColor(mode, i + 1)]), levelColor(mode, 0)] as unknown as ExpressionSpecification;
 
 export function createMap(counties: FeatureCollection, stateLines: MultiLineString, describe: (id: string) => string) {
   let mode: Mode = "visited";

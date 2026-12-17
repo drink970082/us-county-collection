@@ -33,6 +33,10 @@ there. Several trips through a county on one day count as one day. Dates use
 approximate local time, so a point close to midnight can land on the next or
 previous day. Days without any location point in your Timeline are not counted.
 
+**Download image** makes a square PNG with the map and your totals, in the colors
+the map shows at that moment. It is drawn in your browser. Days colors can show
+which county you live in; Visited colors only show where you have been.
+
 There are 3,144 counties and county equivalents in the 50 states and DC.
 Connecticut uses the 9 planning regions that the Census Bureau uses today.
 
@@ -54,5 +58,6 @@ Do not attach a real Timeline file to an issue: it contains your home address.
 ## Credits
 
 Boundaries: US Census Bureau TIGER/Line and cartographic boundary files, 2025.
-Map drawing: [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js).
+Map drawing: [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) and
+[d3-geo](https://github.com/d3/d3-geo).
 Code: MIT license.
