@@ -34,15 +34,15 @@ async function main() {
 
   const describe = (id: string) => {
     const r = byId.get(id)!, day = coll.firstDay(id), n = coll.days(id);
-    const how = !coll.has(id) ? "not visited" : coll.isEdited(id) ? "added by you" : `${n ? `${dayCount(n)}, ` : ""}first visited ${day}`;
+    const how = !coll.has(id) ? "not visited" : `${n ? `${dayCount(n)}, ` : ""}first visited ${day}`;
     return `${r.name}, ${STATES[r.st]}: ${how}`;
   };
-  const map = createMap(fc, mesh(topo, obj, (a, b) => a === b || st(a) !== st(b)), { describe, isOn: (id) => coll.has(id), toggle: (id) => change(id, !coll.has(id)) });
+  const map = createMap(fc, mesh(topo, obj, (a, b) => a === b || st(a) !== st(b)), describe);
 
   const states = new Map<string, StateRow>();
   for (const [code, name] of Object.entries(STATES)) {
     const counties = rows.filter((r) => r.st === code).sort((a, b) => a.name.localeCompare(b.name));
-    const box = el("details", "state"), head = el("summary"), num = el("span", "num"), track = el("span", "track"), bar = el("span", "bar"), list = el("div", "counties");
+    const box = el("details", "state"), head = el("summary"), num = el("span", "num"), track = el("span", "track"), bar = el("span", "bar"), list = el("ul", "counties");
     track.append(bar); head.append(el("span", "name", name), num, track); box.append(head, list);
     const row: StateRow = { box, counties, num, bar, list };
     box.addEventListener("toggle", () => fillList(row));
@@ -51,12 +51,9 @@ async function main() {
 
   function fillList(s: StateRow) {
     s.list.replaceChildren(...(!s.box.open ? [] : s.counties.map((c) => {
-      const label = el("label"), input = el("input");
-      input.type = "checkbox"; input.checked = coll.has(c.id); input.dataset.id = c.id;
-      input.onchange = () => change(c.id, input.checked);
-      const n = coll.days(c.id);
-      label.append(input, el("span", "", c.name), el("span", "days", n ? dayCount(n) : ""));
-      return label;
+      const n = coll.days(c.id), item = el("li", coll.has(c.id) ? "on" : "");
+      item.append(el("span", "", c.name), el("span", "days", n ? dayCount(n) : ""));
+      return item;
     })));
   }
   const visited = (s: StateRow) => s.counties.filter((c) => coll.has(c.id)).length;
@@ -78,10 +75,9 @@ async function main() {
   }
   let mode: Mode = "visited";
   function legend() {
-    const on = rows.filter((r) => coll.has(r.id)), unknown = on.some((r) => coll.days(r.id) === undefined);
+    const old = rows.some((r) => coll.days(r.id) === undefined);
     $("legend").hidden = mode !== "days";
-    $("no-count").hidden = !unknown;
-    $("recount").hidden = !on.some((r) => !coll.isEdited(r.id) && coll.days(r.id) === undefined);
+    $("no-count").hidden = $("recount").hidden = !old;
   }
   function colorBy(by: Mode) {
     mode = by; map.color(by); legend();
@@ -97,28 +93,21 @@ async function main() {
     try { localStorage.setItem(KEY, JSON.stringify(coll.save())); }
     catch { status("Your browser blocked saving, so this list will be gone when you close the page.", true); }
   }
-  function change(id: string, on: boolean) {
-    coll.set(id, on); map.paint(id, coll.level(id)); totals(); legend(); save();
-    const input = states.get(byId.get(id)!.st)!.list.querySelector<HTMLInputElement>(`input[data-id="${id}"]`);
-    if (!input) return;
-    const n = coll.days(id);
-    input.checked = on;
-    input.parentElement!.querySelector(".days")!.textContent = n ? dayCount(n) : "";
-  }
   function refresh() {
     for (const r of rows) map.paint(r.id, coll.level(r.id));
     totals(); legend(); sortStates(); states.forEach(fillList);
   }
 
   let busy = false;
-  function open(file: File | undefined) {
+  function open(file: File | undefined, sample = false) {
     if (!file || busy) return;
-    busy = true; status(`Reading ${file.name}...`);
+    busy = true; status(sample ? "Reading the sample..." : `Reading ${file.name}...`);
     const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
     const done = (r: Reply) => {
       w.terminate(); busy = false; $<HTMLInputElement>("file").value = "";
       if (!r.ok) return status(r.message, true);
       coll.import(r.visits); refresh();
+      if (sample) return status(`Sample: a made-up year of trips from Chicago, ${r.visits.length} counties. It is not saved. Reload the page to leave it.`);
       status(r.visits.length ? `Found ${r.visits.length} ${r.visits.length === 1 ? "county" : "counties"} in ${r.fixes.toLocaleString("en-US")} location points.` : "This file has no location points in the United States.");
       save();
     };
@@ -131,13 +120,20 @@ async function main() {
   await map.ready;
   refresh();
   $("file").onchange = () => open($<HTMLInputElement>("file").files?.[0]);
+  $("sample").onclick = async () => {
+    try {
+      const res = await fetch(data("sample-timeline.json"));
+      if (!res.ok) throw new Error(String(res.status));
+      open(new File([await res.blob()], "sample-timeline.json"), true);
+    } catch { status("Could not load the sample. Check your connection and try again.", true); }
+  };
   document.addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("over"); });
   document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
   document.addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); open(e.dataTransfer?.files[0]); });
   document.querySelectorAll<HTMLElement>("[data-view]").forEach((b) => { b.onclick = () => map.show(b.dataset.view!); });
   document.querySelectorAll<HTMLElement>("[data-color]").forEach((b) => { b.onclick = () => colorBy(b.dataset.color as Mode); });
   $("clear").onclick = () => {
-    if (!confirm("Remove the saved county list and your corrections from this browser?")) return;
+    if (!confirm("Remove the saved county list from this browser?")) return;
     coll.clear(); localStorage.removeItem(KEY); refresh(); status("Saved data removed.");
   };
   document.body.dataset.ready = "1";

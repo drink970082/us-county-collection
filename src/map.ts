@@ -14,9 +14,7 @@ const fill = (mode: Mode): ExpressionSpecification => mode === "visited"
   ? ["case", [">", level, 0], css("--visited"), css("--unvisited")]
   : ["match", level, ...LEVELS.flatMap((_, i) => [i + 1, css(`--days-${i + 1}`)]), NO_COUNT, css("--no-count"), css("--unvisited")] as unknown as ExpressionSpecification;
 
-export interface MapHooks { describe(id: string): string; isOn(id: string): boolean; toggle(id: string): void }
-
-export function createMap(counties: FeatureCollection, stateLines: MultiLineString, hooks: MapHooks) {
+export function createMap(counties: FeatureCollection, stateLines: MultiLineString, describe: (id: string) => string) {
   let mode: Mode = "visited";
   const map = new GlMap({
     container: "map", bounds: VIEWS.lower48, fitBoundsOptions: { padding: 12 }, attributionControl: false,
@@ -51,19 +49,14 @@ export function createMap(counties: FeatureCollection, stateLines: MultiLineStri
     const id = e.features?.[0]?.properties.id as string | undefined;
     if (!id || card.isOpen() || !matchMedia("(hover: hover)").matches) return void tip.remove();
     map.getCanvas().style.cursor = "pointer";
-    tip.setLngLat(e.lngLat).setText(hooks.describe(id)).addTo(map);
+    tip.setLngLat(e.lngLat).setText(describe(id)).addTo(map);
   });
   map.on("mouseleave", "fill", () => { tip.remove(); map.getCanvas().style.cursor = ""; });
   map.on("click", "fill", (e) => {
     const id = e.features?.[0]?.properties.id as string | undefined;
     if (!id) return;
     tip.remove();
-    const box = document.createElement("div"), text = document.createElement("p"), btn = document.createElement("button");
-    text.textContent = hooks.describe(id);
-    btn.textContent = hooks.isOn(id) ? "Mark as not visited" : "Mark as visited";
-    btn.onclick = () => { hooks.toggle(id); card.remove(); };
-    box.append(text, btn);
-    card.setLngLat(e.lngLat).setDOMContent(box).addTo(map);
+    card.setLngLat(e.lngLat).setText(describe(id)).addTo(map);
   });
 
   return {

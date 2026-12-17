@@ -4,8 +4,8 @@ See every US county you have been to, from your Google Timeline.
 
 The site reads your Timeline file in the browser. The file is never uploaded:
 there is no server, and the page's security policy only lets it connect to its
-own site. The browser saves your county list, first-visit dates, day counts and
-corrections, but no coordinates.
+own site. The browser saves your county list, first-visit dates and day counts, but
+no coordinates.
 
 ## Use it
 
@@ -13,7 +13,8 @@ corrections, but no coordinates.
    - Android: Settings, Location, Location services, Timeline, Export Timeline data.
    - iPhone: Google Maps, profile picture, Settings, Personal content, Export Timeline data.
 2. Choose or drop the file on the page.
-3. Fix mistakes by selecting a county on the map or opening its state.
+
+No Timeline? Select **Try a sample** to see a made-up year of trips.
 
 | Format | Status |
 |---|---|
@@ -25,7 +26,7 @@ corrections, but no coordinates.
 
 A county counts if at least one location point falls inside it. Points recorded
 during flights, and single points that jump away faster than a car can drive,
-are ignored. Airports where you change planes count; you can remove them.
+are ignored. Airports where you change planes count.
 
 Select **Days** on the map to color counties by how many different days you were
 there. Several trips through a county on one day count as one day. Dates use
@@ -45,6 +46,7 @@ npm run dev
 npm test
 npm run build
 npm run build:counties   # rebuild the boundary files from Census data
+npm run build:sample     # rebuild the made-up sample file
 ```
 
 Do not attach a real Timeline file to an issue: it contains your home address.

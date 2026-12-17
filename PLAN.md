@@ -76,7 +76,7 @@ County 分兩級:
 | 0. 驗證 | Python 腳本 + HTML 地圖 | 通過上面的標準 |
 | 1. 參考資料 | County 邊界, Interstate 合併成單一中心線 | 各條全長和官方里程相差 2% 內 |
 | 2. 計算核心 | Android / iOS / 舊 Records.json 解析, 去雜訊, 排除飛行, 算法 C | 結果和 Python 版一致 |
-| 3. 網站 MVP | 拖入檔案, county 地圖, 各州 %, 各條 Interstate 里程, 可手動修正 | 100 MB 檔案不卡頁面, 手機能用 |
+| 3. 網站 MVP | 拖入檔案, county 地圖, 各州 %, 各條 Interstate 里程 | 100 MB 檔案不卡頁面, 手機能用 |
 | 4. 動畫與分享 | 播放軌跡, county 亮起, PNG 圖卡, 之後再做 MP4 | 成品不露出住家位置 |
 | 5. 公開 | 匯出教學, 範例資料, 開源, 發 Threads | 沒有 Timeline 的人也能試玩 |
 
@@ -96,12 +96,14 @@ County 分兩級:
 | 舊 Records.json 解析 | 未開始, 目前會顯示不支援 |
 | 排除飛行和 GPS 飄移 | 完成 (飛行標籤 + 速度) |
 | County 計算 | 完成, 和 Python 版的 county 清單一致 (過濾飄移前) |
-| 網站: 拖入檔案, county 地圖, 各州 %, 手動修正 (`npm run dev`) | 完成, 已公開上線. 手機只用模擬尺寸測過 |
+| 網站: 拖入檔案, county 地圖, 各州 % (`npm run dev`) | 完成, 已公開上線. 手機只用模擬尺寸測過 |
 | 每個 county 去過幾天, 地圖依天數分 5 級顏色 | 完成, 已公開上線 |
+| 範例資料, 虛構行程 (`npm run build:sample`) | 完成, 已公開上線 |
 | 全部 Interstate 中心線, C2 移植, 各條里程 | 未開始 |
 
-- 轉機機場的 county 算去過, 可在網站手動取消.
-- 網站只在瀏覽器存 county 清單, 首次到訪日期, 天數和手動修正, 不存座標. CSP 限制頁面只能連自己的網域.
+- 不提供手動修正, 結果只看 Timeline 檔.
+- 轉機機場的 county 算去過.
+- 網站只在瀏覽器存 county 清單, 首次到訪日期和天數, 不存座標. CSP 限制頁面只能連自己的網域.
 - Connecticut 採用 Census 2025 的 9 個 planning region.
 - 計算用邊界簡化到 10 公尺. 40 公尺時會誤報一個 county.
 

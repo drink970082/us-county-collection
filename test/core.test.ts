@@ -86,4 +86,12 @@ describe("counties", () => {
     // Denver: Jul 1 10:00 and 20:00 (already Jul 2 in UTC), then Jul 3.
     expect(ix.collect([utc(1, 17), utc(2, 3), utc(3, 17)])).toEqual([{ id: "08031", firstDay: "2026-07-01", days: 2, fixes: 3 }]);
   });
+  it("reads the sample file without counting its flights", () => {
+    const tl = parseTimeline(JSON.parse(readFileSync("public/data/sample-timeline.json", "utf8")));
+    const v = ix.collect(dropAirborne(dropLabelledFlights(tl.fixes, tl.flights)));
+    const st = new Set(v.map((x) => x.id.slice(0, 2)));
+    expect(v.find((x) => x.id === "17031")!.days).toBeGreaterThanOrEqual(30); // Chicago
+    expect(v.some((x) => x.id === "06037")).toBe(true); // Los Angeles, by road
+    expect(["19", "31", "20", "49"].filter((x) => st.has(x))).toEqual([]); // Iowa, Nebraska, Kansas, Utah: only flown over
+  });
 });

@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:counties": "bash scripts/build-counties.sh"
+    "build:counties": "bash scripts/build-counties.sh",
+    "build:sample": "tsx scripts/build-sample.ts"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
