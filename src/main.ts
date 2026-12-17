@@ -111,6 +111,28 @@ async function main() {
     $("count").textContent = sum.toLocaleString("en-US");
     $("count-note").textContent = `of ${rows.length.toLocaleString("en-US")} counties (${percent(sum, rows.length)}), ${where}`;
   }
+  function showYears() {
+    const fresh = new Map<string, Row[]>();
+    for (const r of rows) {
+      const year = coll.firstDay(r.id)?.slice(0, 4);
+      if (year) fresh.set(year, [...(fresh.get(year) ?? []), r]);
+    }
+    const most = Math.max(1, ...[...fresh.values()].map((x) => x.length));
+    $("years").replaceChildren(...[...(coll.years ?? [])].reverse().map((y) => {
+      const found = (fresh.get(y.year) ?? []).sort((a, b) => coll.firstDay(a.id)!.localeCompare(coll.firstDay(b.id)!) || a.name.localeCompare(b.name));
+      const box = el("details", "state"), head = el("summary"), track = el("span", "track"), bar = el("span", "bar"), list = el("ul", "firsts");
+      bar.style.width = `${(found.length / most) * 100}%`; track.append(bar);
+      head.append(el("span", "name", y.year), el("span", "num", `${found.length} new ${found.length === 1 ? "county" : "counties"}`), track);
+      list.append(...found.map((r) => {
+        const item = el("li"), day = coll.firstDay(r.id)!;
+        item.append(el("span", "", `${r.name}, ${STATES[r.st]}`), el("span", "days", day.slice(5)));
+        return item;
+      }));
+      box.append(head, el("p", "muted", `${y.counties.toLocaleString("en-US")} ${y.counties === 1 ? "county" : "counties"} visited, ${mi(y.miles)} Interstate miles`), list);
+      return box;
+    }));
+    $("years-old").hidden = coll.years !== undefined;
+  }
   function sortStates() {
     const share = (s: StateRow) => visited(s) / s.counties.length;
     $("states").replaceChildren(...[...states.values()].sort((a, b) => share(b) - share(a)).map((s) => s.box));
@@ -131,7 +153,7 @@ async function main() {
       showRoads();
     }
     mode = by; map.color(by); legend(); totals();
-    $("by-state").hidden = by === "interstates"; $("by-road").hidden = by !== "interstates";
+    $("by-county").hidden = by === "interstates"; $("by-road").hidden = by !== "interstates";
     document.querySelectorAll<HTMLElement>("[data-color]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.color === by)));
   }
   $("levels").replaceChildren(...LEVELS.map((_, i) => {
@@ -146,7 +168,7 @@ async function main() {
   }
   function refresh() {
     for (const r of rows) map.paint(r.id, coll.level(r.id));
-    showRoads(); totals(); legend(); sortStates(); states.forEach(fillList);
+    showRoads(); showYears(); totals(); legend(); sortStates(); states.forEach(fillList);
   }
 
   let busy = false;
@@ -157,7 +179,7 @@ async function main() {
     const done = (r: Reply) => {
       w.terminate(); busy = false; $<HTMLInputElement>("file").value = "";
       if (!r.ok) return status(r.message, true);
-      isSample = sample; coll.import(r.visits, r.roads); refresh();
+      isSample = sample; coll.import(r.visits, r.roads, r.years); refresh();
       if (sample) return status(`Sample: a made-up year of trips from Chicago, ${r.visits.length} counties. It is not saved. Reload the page to leave it.`);
       status(r.visits.length ? `Found ${r.visits.length} ${r.visits.length === 1 ? "county" : "counties"} in ${r.fixes.toLocaleString("en-US")} location points.` : "This file has no location points in the United States.");
       save();
@@ -188,6 +210,12 @@ async function main() {
   document.addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); open(e.dataTransfer?.files[0]); });
   document.querySelectorAll<HTMLElement>("[data-view]").forEach((b) => { b.onclick = () => map.show(b.dataset.view!); });
   document.querySelectorAll<HTMLElement>("[data-color]").forEach((b) => { b.onclick = () => void colorBy(b.dataset.color as Mode); });
+  document.querySelectorAll<HTMLElement>("[data-list]").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll<HTMLElement>("[data-list]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      $("by-state").hidden = b.dataset.list !== "state"; $("by-year").hidden = b.dataset.list !== "year";
+    };
+  });
   $("clear").onclick = () => {
     if (!confirm("Remove the saved county list from this browser?")) return;
     isSample = false; coll.clear(); localStorage.removeItem(KEY); refresh(); status("Saved data removed.");

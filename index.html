@@ -16,7 +16,7 @@
     <div class="views" role="group" aria-label="Map area">
       <button data-view="lower48">Lower 48</button><button data-view="alaska">Alaska</button><button data-view="hawaii">Hawaii</button>
     </div>
-    <div class="views color" role="group" aria-label="Color counties by">
+    <div class="views color seg" role="group" aria-label="Color counties by">
       <button data-color="visited" aria-pressed="true">Visited</button><button data-color="days" aria-pressed="false">Days</button><button data-color="interstates" aria-pressed="false">Interstates</button>
     </div>
     <div id="legend" class="legend" hidden>
@@ -44,10 +44,19 @@
       <button id="image" disabled>Download image</button>
       <p id="image-note" class="muted" hidden>The image uses the Days colors, which can show the county you live in. Select Visited on the map to hide that.</p>
     </section>
-    <section id="by-state">
-      <h2>By state</h2>
+    <section id="by-county">
+      <div class="seg" role="group" aria-label="List counties by">
+        <button data-list="state" aria-pressed="true">By state</button><button data-list="year" aria-pressed="false">By year</button>
+      </div>
+      <div id="by-year" hidden>
+        <p class="muted">Open a year to see the counties you visited for the first time.</p>
+        <p id="years-old" hidden>Open your Timeline file again to see your years.</p>
+        <div id="years"></div>
+      </div>
+      <div id="by-state">
       <p class="muted">Open a state to see its counties, or select a county on the map.</p>
       <div id="states"></div>
+      </div>
     </section>
     <section id="by-road" hidden>
       <h2>By Interstate (experimental)</h2>
@@ -56,7 +65,7 @@
       <div id="roads"></div>
     </section>
     <footer>
-      <p class="muted">This browser remembers only your county list, first-visit dates, day counts and the Interstate miles you traveled.</p>
+      <p class="muted">This browser remembers only your county list, first-visit dates, day counts, Interstate miles and yearly totals.</p>
       <button id="clear">Clear saved data</button>
       <details><summary>How to export Timeline</summary>
         <p>Android: Settings, Location, Location services, Timeline, Export Timeline data.</p>

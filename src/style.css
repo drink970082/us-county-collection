@@ -24,10 +24,12 @@ button:disabled { opacity: 0.5; cursor: default; }
 #image { margin-top: 10px; }
 :focus-visible, .drop:focus-within { outline: 2px solid var(--visited); outline-offset: 2px; }
 .views { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
+.seg { display: flex; }
 .views.color { top: 56px; gap: 0; }
-.color button { border-radius: 0; } .color button + button { border-left: 0; }
-.color button:first-child { border-radius: 6px 0 0 6px; } .color button:last-child { border-radius: 0 6px 6px 0; }
-.color button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+#by-county { margin-top: 24px; }
+.seg button { border-radius: 0; } .seg button + button { border-left: 0; }
+.seg button:first-child { border-radius: 6px 0 0 6px; } .seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 .legend { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
 .legend ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
 .legend li, #no-count:not([hidden]) { display: flex; align-items: center; gap: 6px; }
@@ -47,6 +49,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 .track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
 .bar { display: block; height: 100%; background: var(--visited); border-radius: 0 3px 3px 0; }
 .counties { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin: 0; padding: 0 0 8px; list-style: none; }
+.firsts { margin: 0; padding: 0 0 8px; list-style: none; }
+.firsts li { display: flex; gap: 12px; padding: 4px 2px; font-size: 13px; }
+.firsts .days { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .counties:empty { padding: 0; }
 .counties li { display: flex; align-items: baseline; gap: 8px; padding: 4px 2px; font-size: 13px; color: var(--ink-2); }
 .counties li.on { color: var(--ink); font-weight: 600; } .counties .days { font-weight: 400; }

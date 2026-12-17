@@ -4,8 +4,8 @@ See every US county you have been to, from your Google Timeline.
 
 The site reads your Timeline file in the browser. The file is never uploaded:
 there is no server, and the page's security policy only lets it connect to its
-own site. The browser saves your county list, first-visit dates, day counts and the
-mile ranges you traveled on each Interstate, but no coordinates.
+own site. The browser saves your county list, first-visit dates, day counts, the mile
+ranges you traveled on each Interstate and yearly totals, but no coordinates.
 
 ## Use it
 
@@ -39,6 +39,9 @@ which county you live in; Visited colors only show where you have been.
 
 There are 3,144 counties and county equivalents in the 50 states and DC.
 Connecticut uses the 9 planning regions that the Census Bureau uses today.
+
+**By year** lists the counties you visited for the first time in each year, with
+the number of counties and Interstate miles for that year.
 
 ## How Interstate miles are measured (experimental)
 

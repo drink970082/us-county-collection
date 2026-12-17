@@ -101,6 +101,7 @@ County 分兩級:
 | 範例資料, 虛構行程 (`npm run build:sample`) | 完成, 已公開上線 |
 | PNG 分享圖卡, 1080x1080 | 完成, 已公開上線 |
 | Interstate 1-2 位數主線: 中心線 (`npm run build:interstates`), C2 移植, 各條里程 | 完成, 已公開上線. 三趟 road trip 合計 -10.8%, 和 Python 版 (-10.5%) 相近 |
+| 年度回顧: 每年的新 county, 去過的 county 數, Interstate 里程 | 完成, 已公開上線 |
 | Interstate 3 位數環線和支線 | 未開始 |
 
 - 不提供手動修正, 結果只看 Timeline 檔.
