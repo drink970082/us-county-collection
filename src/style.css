@@ -1,11 +1,13 @@
 :root {
   --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --line: #e7e7e7; --control: #8a8a8a;
   --visited: #257de0; --unvisited: #ffffff; --track: #cce3fd; --county-line: #d4d4d4; --state-line: #8a8a8a; --error: #b3261e;
+  --days-1: #84b9f3; --days-2: #519ced; --days-3: #257de0; --days-4: #1757ac; --days-5: #0e3d7e; --no-count: #a3a3a3;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --line: #303030; --control: #757575;
     --visited: #338ced; --unvisited: #242424; --track: #0e3d7e; --county-line: #3d3d3d; --state-line: #8a8a8a; --error: #ff8a80;
+    --days-1: #1757ac; --days-2: #257de0; --days-3: #519ced; --days-4: #84b9f3; --days-5: #cce3fd; --no-count: #757575;
   }
 }
 * { box-sizing: border-box; }
@@ -20,6 +22,13 @@ button { font: inherit; font-size: 14px; min-height: 36px; padding: 4px 12px; co
 button:hover { background: var(--page); }
 :focus-visible, .drop:focus-within { outline: 2px solid var(--visited); outline-offset: 2px; }
 .views { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
+.views.color { top: 56px; gap: 0; }
+.color button:first-child { border-radius: 6px 0 0 6px; } .color button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.color button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.legend { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
+.legend ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
+.legend li, #no-count:not([hidden]) { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; border-radius: 3px; } .swatch.none { background: var(--no-count); }
 .drop { display: grid; gap: 2px; margin-top: 16px; padding: 18px 14px; text-align: center; border: 1.5px dashed var(--control); border-radius: 8px; cursor: pointer; }
 .drop:hover, .drop.over { border-color: var(--visited); background: var(--page); }
 .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -35,6 +44,7 @@ button:hover { background: var(--page); }
 .counties { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding-bottom: 8px; }
 .counties:empty { padding: 0; }
 .counties label { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 13px; cursor: pointer; }
+.counties .days { margin-left: auto; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .counties input { accent-color: var(--visited); flex: none; }
 footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); }
 footer details { margin: 12px 0; font-size: 14px; } footer summary { cursor: pointer; }

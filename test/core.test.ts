@@ -81,4 +81,9 @@ describe("counties", () => {
     const v = ix.collect([at(1, 39.7392, -104.9903), at(2, 40.7831, -73.9712), at(3, 39.74, -104.99)]);
     expect(v.map((x) => [x.id, x.fixes])).toEqual([["08031", 2], ["36061", 1]]);
   });
+  it("counts local days, not UTC days or separate visits", () => {
+    const utc = (d: number, h: number): Fix => ({ t: Date.UTC(2026, 6, d, h), lat: 39.7392, lon: -104.9903 });
+    // Denver: Jul 1 10:00 and 20:00 (already Jul 2 in UTC), then Jul 3.
+    expect(ix.collect([utc(1, 17), utc(2, 3), utc(3, 17)])).toEqual([{ id: "08031", firstDay: "2026-07-01", days: 2, fixes: 3 }]);
+  });
 });

@@ -4,7 +4,8 @@ import type { Fix } from "./types";
 
 export interface CountyProps { name: string; st: string }
 interface County { id: string; name: string; st: string; box: [number, number, number, number]; rings: number[][][] }
-export interface Visit { id: string; first: number; fixes: number }
+/** `firstDay` is a local date, `days` the number of different local dates with a fix in the county. */
+export interface Visit { id: string; firstDay: string; days: number; fixes: number }
 
 /** Point-in-county lookup with a 1-degree grid index. */
 export class CountyIndex {
@@ -40,15 +41,25 @@ export class CountyIndex {
 
   /** Counties with at least one fix inside, in order of first visit. `fixes` must be sorted by time. */
   collect(fixes: Fix[]): Visit[] {
-    const out = new Map<string, Visit>();
+    const out = new Map<string, Visit>(), days = new Map<string, Set<string>>();
     for (const f of fixes) {
       const c = this.find(f.lon, f.lat);
       if (!c) continue;
-      const v = out.get(c.id);
-      if (v) v.fixes++; else out.set(c.id, { id: c.id, first: f.t, fixes: 1 });
+      const day = localDay(f), v = out.get(c.id);
+      if (v) { v.fixes++; v.days = days.get(c.id)!.add(day).size; }
+      else { out.set(c.id, { id: c.id, firstDay: day, days: 1, fixes: 1 }); days.set(c.id, new Set([day])); }
     }
     return [...out.values()];
   }
+}
+
+/**
+ * Local date from longitude (15 degrees per hour). The UTC offset in the file is the
+ * exporting phone's, not the place's, so it cannot be used. Midnight can be off by an hour or so.
+ */
+export function localDay(f: Fix): string {
+  const hours = f.lon > 0 ? -12 : Math.round(f.lon / 15); // the US only passes 180 degrees in the Aleutians
+  return new Date(f.t + hours * 3_600_000).toISOString().slice(0, 10);
 }
 
 const key = (x: number, y: number) => (x + 180) * 1000 + (y + 90);

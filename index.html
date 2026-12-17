@@ -16,6 +16,15 @@
     <div class="views" role="group" aria-label="Map area">
       <button data-view="lower48">Lower 48</button><button data-view="alaska">Alaska</button><button data-view="hawaii">Hawaii</button>
     </div>
+    <div class="views color" role="group" aria-label="Color counties by">
+      <button data-color="visited" aria-pressed="true">Visited</button><button data-color="days" aria-pressed="false">Days</button>
+    </div>
+    <div id="legend" class="legend" hidden>
+      <p>Days in county</p>
+      <ul id="levels"></ul>
+      <p id="no-count" hidden><span class="swatch none"></span>No count</p>
+      <p id="recount" class="muted" hidden>Open your Timeline file again to count days.</p>
+    </div>
   </section>
   <aside>
     <header>
@@ -38,7 +47,7 @@
       <div id="states"></div>
     </section>
     <footer>
-      <p class="muted">This browser remembers only your county list, first-visit dates and corrections.</p>
+      <p class="muted">This browser remembers only your county list, first-visit dates, day counts and corrections.</p>
       <button id="clear">Clear saved data</button>
       <details><summary>How to export Timeline</summary>
         <p>Android: Settings, Location, Location services, Timeline, Export Timeline data.</p>

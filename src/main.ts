@@ -1,9 +1,9 @@
 import "./style.css";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
-import { Collection } from "./core/collection";
+import { Collection, LEVELS } from "./core/collection";
 import type { CountyProps } from "./core/counties";
-import { createMap } from "./map";
+import { createMap, type Mode } from "./map";
 import { STATES } from "./states";
 import type { Reply, Request } from "./worker";
 
@@ -14,6 +14,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = "") 
 const KEY = "us-county-collection";
 const data = (f: string) => new URL(`data/${f}`, document.baseURI).href;
 const status = (text: string, error = false) => { $("status").textContent = text; $("status").classList.toggle("error", error); };
+
+const dayCount = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "day" : "days"}`;
 
 interface Row { id: string; name: string; st: string }
 interface StateRow { box: HTMLDetailsElement; counties: Row[]; num: HTMLElement; bar: HTMLElement; list: HTMLElement }
@@ -31,8 +33,8 @@ async function main() {
   coll.load(localStorage.getItem(KEY));
 
   const describe = (id: string) => {
-    const r = byId.get(id)!, day = coll.firstDay(id);
-    const how = !coll.has(id) ? "not visited" : coll.isEdited(id) ? "added by you" : `first visited ${day}`;
+    const r = byId.get(id)!, day = coll.firstDay(id), n = coll.days(id);
+    const how = !coll.has(id) ? "not visited" : coll.isEdited(id) ? "added by you" : `${n ? `${dayCount(n)}, ` : ""}first visited ${day}`;
     return `${r.name}, ${STATES[r.st]}: ${how}`;
   };
   const map = createMap(fc, mesh(topo, obj, (a, b) => a === b || st(a) !== st(b)), { describe, isOn: (id) => coll.has(id), toggle: (id) => change(id, !coll.has(id)) });
@@ -52,7 +54,8 @@ async function main() {
       const label = el("label"), input = el("input");
       input.type = "checkbox"; input.checked = coll.has(c.id); input.dataset.id = c.id;
       input.onchange = () => change(c.id, input.checked);
-      label.append(input, c.name);
+      const n = coll.days(c.id);
+      label.append(input, el("span", "", c.name), el("span", "days", n ? dayCount(n) : ""));
       return label;
     })));
   }
@@ -73,18 +76,38 @@ async function main() {
     const share = (s: StateRow) => visited(s) / s.counties.length;
     $("states").replaceChildren(...[...states.values()].sort((a, b) => share(b) - share(a)).map((s) => s.box));
   }
+  let mode: Mode = "visited";
+  function legend() {
+    const on = rows.filter((r) => coll.has(r.id)), unknown = on.some((r) => coll.days(r.id) === undefined);
+    $("legend").hidden = mode !== "days";
+    $("no-count").hidden = !unknown;
+    $("recount").hidden = !on.some((r) => !coll.isEdited(r.id) && coll.days(r.id) === undefined);
+  }
+  function colorBy(by: Mode) {
+    mode = by; map.color(by); legend();
+    document.querySelectorAll<HTMLElement>("[data-color]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.color === by)));
+  }
+  $("levels").replaceChildren(...LEVELS.map((min, i) => {
+    const next = LEVELS[i + 1], item = el("li"), swatch = el("span", "swatch");
+    swatch.style.background = `var(--days-${i + 1})`;
+    item.append(swatch, next === undefined ? `${min}+` : next - 1 === min ? `${min}` : `${min}-${next - 1}`);
+    return item;
+  }));
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(coll.save())); }
     catch { status("Your browser blocked saving, so this list will be gone when you close the page.", true); }
   }
   function change(id: string, on: boolean) {
-    coll.set(id, on); map.paint(id, on); totals(); save();
+    coll.set(id, on); map.paint(id, coll.level(id)); totals(); legend(); save();
     const input = states.get(byId.get(id)!.st)!.list.querySelector<HTMLInputElement>(`input[data-id="${id}"]`);
-    if (input) input.checked = on;
+    if (!input) return;
+    const n = coll.days(id);
+    input.checked = on;
+    input.parentElement!.querySelector(".days")!.textContent = n ? dayCount(n) : "";
   }
   function refresh() {
-    for (const r of rows) map.paint(r.id, coll.has(r.id));
-    totals(); sortStates(); states.forEach(fillList);
+    for (const r of rows) map.paint(r.id, coll.level(r.id));
+    totals(); legend(); sortStates(); states.forEach(fillList);
   }
 
   let busy = false;
@@ -112,6 +135,7 @@ async function main() {
   document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
   document.addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); open(e.dataTransfer?.files[0]); });
   document.querySelectorAll<HTMLElement>("[data-view]").forEach((b) => { b.onclick = () => map.show(b.dataset.view!); });
+  document.querySelectorAll<HTMLElement>("[data-color]").forEach((b) => { b.onclick = () => colorBy(b.dataset.color as Mode); });
   $("clear").onclick = () => {
     if (!confirm("Remove the saved county list and your corrections from this browser?")) return;
     coll.clear(); localStorage.removeItem(KEY); refresh(); status("Saved data removed.");
