@@ -1,0 +1,51 @@
+# US County Collection
+
+See every US county you have been to, from your Google Timeline.
+
+The site reads your Timeline file in the browser. The file is never uploaded:
+there is no server, and the page's security policy only lets it connect to its
+own site. The browser saves your county list, first-visit dates and corrections,
+but no coordinates.
+
+## Use it
+
+1. Export Timeline from your phone.
+   - Android: Settings, Location, Location services, Timeline, Export Timeline data.
+   - iPhone: Google Maps, profile picture, Settings, Personal content, Export Timeline data.
+2. Choose or drop the file on the page.
+3. Fix mistakes by selecting a county on the map or opening its state.
+
+| Format | Status |
+|---|---|
+| Android export | tested with a real file |
+| iPhone export | written, not yet tested with a real file |
+| Old Takeout `Records.json` | not supported |
+
+## How counties are counted
+
+A county counts if at least one location point falls inside it. Points recorded
+during flights, and single points that jump away faster than a car can drive,
+are ignored. Airports where you change planes count; you can remove them.
+
+There are 3,144 counties and county equivalents in the 50 states and DC.
+Connecticut uses the 9 planning regions that the Census Bureau uses today.
+
+## Develop
+
+Needs Node 24.
+
+```
+npm install
+npm run dev
+npm test
+npm run build
+npm run build:counties   # rebuild the boundary files from Census data
+```
+
+Do not attach a real Timeline file to an issue: it contains your home address.
+
+## Credits
+
+Boundaries: US Census Bureau TIGER/Line and cartographic boundary files, 2025.
+Map drawing: [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js).
+Code: MIT license.
