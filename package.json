@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build:counties": "bash scripts/build-counties.sh",
+    "build:interstates": "tsx scripts/build-interstates.ts",
     "build:sample": "tsx scripts/build-sample.ts"
   },
   "devDependencies": {

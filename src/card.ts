@@ -1,14 +1,14 @@
 import { geoAlbersUsa, geoPath } from "d3-geo";
 import type { FeatureCollection, MultiLineString } from "geojson";
 import { LEVELS } from "./core/collection";
-import { css, levelColor, type Mode } from "./map";
+import { css, levelColor, type Mode, type Roads } from "./map";
 
-export interface Card { count: string; of: string; where: string; mode: Mode; sample: boolean; level(id: string): number }
+export interface Card { count: string; of: string; where: string; mode: Mode; sample: boolean; roads?: Roads; level(id: string): number }
 
 const SIZE = 1080, PAD = 60;
 const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
-/** Draw the square share image. It uses county ids only, so it cannot show a more exact location. */
+/** Draw the square share image. One pixel is about 3 miles, so it cannot show an exact location. */
 export function drawCard(counties: FeatureCollection, stateLines: MultiLineString, card: Card): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = SIZE;
@@ -33,6 +33,11 @@ export function drawCard(counties: FeatureCollection, stateLines: MultiLineStrin
     c.strokeStyle = css("--county-line"); c.lineWidth = 0.5; c.stroke();
   }
   c.beginPath(); path(stateLines); c.strokeStyle = css("--state-line"); c.lineWidth = 1.2; c.stroke();
+  if (card.roads) {
+    c.lineCap = c.lineJoin = "round";
+    c.beginPath(); path(card.roads.all); c.strokeStyle = css("--road-off"); c.lineWidth = 2; c.stroke();
+    c.beginPath(); path(card.roads.on); c.strokeStyle = css("--visited"); c.lineWidth = 5; c.stroke();
+  }
 
   if (card.mode === "days") {
     let x = PAD;

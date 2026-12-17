@@ -4,8 +4,8 @@ See every US county you have been to, from your Google Timeline.
 
 The site reads your Timeline file in the browser. The file is never uploaded:
 there is no server, and the page's security policy only lets it connect to its
-own site. The browser saves your county list, first-visit dates and day counts, but
-no coordinates.
+own site. The browser saves your county list, first-visit dates, day counts and the
+mile ranges you traveled on each Interstate, but no coordinates.
 
 ## Use it
 
@@ -40,6 +40,19 @@ which county you live in; Visited colors only show where you have been.
 There are 3,144 counties and county equivalents in the 50 states and DC.
 Connecticut uses the 9 planning regions that the Census Bureau uses today.
 
+## How Interstate miles are measured (experimental)
+
+Select **Interstates** on the map. Points within 150 meters of an Interstate are
+linked along the road if the distance and speed fit freeway travel. Each mile
+counts once, however often you travel it, and a stretch with two numbers counts
+once in the total. Any road vehicle counts, not only your own car.
+
+On three real road trips (1,212 miles on I-40) the result was 11% too low,
+mostly at the start and end of a trip. Repeated trips fill in the gaps.
+
+Only one- and two-digit routes are included, not loops and spurs such as I-495.
+Names follow the 2025 Census road file, which lacks some newer sections.
+
 ## Develop
 
 Needs Node 24.
@@ -50,6 +63,7 @@ npm run dev
 npm test
 npm run build
 npm run build:counties   # rebuild the boundary files from Census data
+npm run build:interstates  # rebuild the Interstate centerlines from Census data
 npm run build:sample     # rebuild the made-up sample file
 ```
 
@@ -58,6 +72,7 @@ Do not attach a real Timeline file to an issue: it contains your home address.
 ## Credits
 
 Boundaries: US Census Bureau TIGER/Line and cartographic boundary files, 2025.
+Interstates: US Census Bureau TIGER/Line primary roads, 2025.
 Map drawing: [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) and
 [d3-geo](https://github.com/d3/d3-geo).
 Code: MIT license.

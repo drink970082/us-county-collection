@@ -1,7 +1,7 @@
 # US Map Collection: 驗證與開發計畫
 
 日期: 2026-12-16
-狀態: 階段 0 完成, county 通過, Interstate 里程在門檻邊緣 (`phase0/RESULTS.md`). 階段 1-3 的 county 部分已完成 (已公開上線), Interstate 部分未開始.
+狀態: 階段 0 完成, county 通過, Interstate 里程在門檻邊緣 (`phase0/RESULTS.md`). 階段 1-3 的 county 部分已完成 (已公開上線), Interstate 主線已完成, 標為實驗功能 (已公開上線).
 
 ## 定位
 
@@ -100,7 +100,8 @@ County 分兩級:
 | 每個 county 去過幾天, 地圖依天數分 5 級顏色 | 完成, 已公開上線 |
 | 範例資料, 虛構行程 (`npm run build:sample`) | 完成, 已公開上線 |
 | PNG 分享圖卡, 1080x1080 | 完成, 已公開上線 |
-| 全部 Interstate 中心線, C2 移植, 各條里程 | 未開始 |
+| Interstate 1-2 位數主線: 中心線 (`npm run build:interstates`), C2 移植, 各條里程 | 完成, 已公開上線. 三趟 road trip 合計 -10.8%, 和 Python 版 (-10.5%) 相近 |
+| Interstate 3 位數環線和支線 | 未開始 |
 
 - 不提供手動修正, 結果只看 Timeline 檔.
 - 轉機機場的 county 算去過.
